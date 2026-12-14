@@ -1,3 +1,4 @@
+<!-- mcp-name: io.github.mohedwa1234-rgb/memory-ward -->
 # MemoryWard — Agent Memory Integrity Monitor
 
 **Your agent's memory is lying to it.** One poisoned, stale, or contradictory
@@ -7,7 +8,7 @@ JSON/JSONL — and flags what should never have been trusted. It never
 auto-deletes: you get findings with evidence and a quarantine plan you approve.
 
 🌐 Landing page (English, with an Arabic toggle for every text):
-[`docs/index.html`](docs/index.html)
+[mohedwa1234-rgb.github.io/memory-ward](https://mohedwa1234-rgb.github.io/memory-ward/)
 
 ## Why
 
@@ -50,7 +51,7 @@ memory-ward --hosted                                  # premium engine details
 
 Exit code is non-zero when findings at or above `--fail-on` exist
 (default: `critical`), so it drops straight into CI. See
-[`examples/github-action.yml`](examples/github-action.yml).
+[`examples/github-action.yml`](https://github.com/mohedwa1234-rgb/memory-ward/blob/main/examples/github-action.yml).
 
 ## Integrations
 
@@ -73,7 +74,7 @@ memory-ward mcp        # or: memory-ward-mcp
 ```
 
 **Claude Code plugin** — `/memory-scan` command + `scan-memory` skill
-([`claude-code-plugin/`](claude-code-plugin/README.md)):
+([`claude-code-plugin/`](https://github.com/mohedwa1234-rgb/memory-ward/blob/main/claude-code-plugin/README.md)):
 
 ```text
 /plugin marketplace add mohedwa1234-rgb/memory-ward
@@ -81,7 +82,7 @@ memory-ward mcp        # or: memory-ward-mcp
 ```
 
 **Gemini CLI extension** — `/memory-scan` command + `scan-memory`
-skill ([`gemini-extension/`](gemini-extension/README.md)):
+skill ([`gemini-extension/`](https://github.com/mohedwa1234-rgb/memory-ward/blob/main/gemini-extension/README.md)):
 
 ```bash
 gemini extensions install https://github.com/mohedwa1234-rgb/memory-ward
@@ -89,7 +90,7 @@ gemini extensions install https://github.com/mohedwa1234-rgb/memory-ward
 
 **DeepSeek Harness plugin** — audits the memory store at session start
 and warns before the first tool call if critical findings exist
-([`deepseek-harness/`](deepseek-harness/README.md)):
+([`deepseek-harness/`](https://github.com/mohedwa1234-rgb/memory-ward/blob/main/deepseek-harness/README.md)):
 
 ```bash
 git clone https://github.com/mohedwa1234-rgb/memory-ward.git
@@ -117,7 +118,7 @@ cleanup, by entry id. MemoryWard never auto-deletes anything.
 
 ## Demo walkthrough
 
-[`examples/demo-memory.json`](examples/demo-memory.json) is a Mem0-style export
+[`examples/demo-memory.json`](https://github.com/mohedwa1234-rgb/memory-ward/blob/main/examples/demo-memory.json) is a Mem0-style export
 with planted issues. Running:
 
 ```bash
@@ -241,4 +242,4 @@ Gemini CLI، وإضافة DeepSeek Harness التي تفحص الذاكرة عن
 — تُعالج الحمولة في الذاكرة فقط ولا تُحفظ أبداً.
 
 صفحة الهبوط بالإنجليزية مع زر تبديل للعربية لكل النصوص:
-[`docs/index.html`](docs/index.html)
+[mohedwa1234-rgb.github.io/memory-ward](https://mohedwa1234-rgb.github.io/memory-ward/)
