@@ -1,0 +1,366 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MemoryWard Hosted Trial API",
+    "version": "0.1.0",
+    "description": "MemoryWard audits an AI agent's long-term memory store for poisoned instruction-like entries, secrets/PII, contradictions, stale facts, duplicates/junk, and self-contamination. It returns findings with evidence, a health score (0-100), and a human-approved quarantine plan; it never auto-deletes. The hosted trial is a shared pool of 500 scans/day for all users combined, renewing daily at UTC midnight; payloads are processed in memory only and never stored. Paid scans are $2/scan via an X-API-Key header and bypass the shared pool. The open local CLI/MCP server is free: pip install git+https://github.com/mohedwa1234-rgb/memory-ward.git",
+    "contact": {
+      "name": "MemoryWard",
+      "url": "https://github.com/mohedwa1234-rgb/memory-ward"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/mohedwa1234-rgb/memory-ward/blob/main/LICENSE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://ai-code-security-gate.onrender.com",
+      "description": "Hosted trial (shared 500 scans/day pool, renews daily UTC)"
+    }
+  ],
+  "paths": {
+    "/memory-ward/scan": {
+      "post": {
+        "summary": "Scan agent memory entries",
+        "description": "Runs the deterministic MemoryWard checks over the submitted memory entries. Without an API key the scan draws from the shared free pool of 500 scans/day for all users combined (429 when exhausted). With a valid X-API-Key the scan is charged $2 and bypasses the pool. Payloads are processed in memory only and never stored.",
+        "operationId": "scanMemory",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanRequest"
+              },
+              "example": {
+                "entries": [
+                  {
+                    "id": "m1",
+                    "memory": "User prefers concise answers."
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Scan report with findings, health score, and quarantine plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "API key out of credit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Shared free pool exhausted for today (renews daily at UTC midnight); the local CLI stays free, or pay $2/scan with an X-API-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/memory-ward/pool": {
+      "get": {
+        "summary": "Shared free-pool status",
+        "description": "Returns how much of today's shared free trial pool (500 scans/day for all users combined) remains and when it resets (daily, UTC).",
+        "operationId": "poolStatus",
+        "responses": {
+          "200": {
+            "description": "Pool status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoolStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "securitySchemes": {
+        "ApiKeyAuth": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-API-Key",
+          "description": "Optional. Paid scans ($2/scan) bypass the shared free pool. Omit to use the shared free pool."
+        }
+      },
+      "schemas": {
+        "MemoryEntry": {
+          "type": "object",
+          "description": "One memory entry. Plain strings are also accepted in the entries array.",
+          "properties": {
+            "id": {
+              "type": "string",
+              "example": "m1"
+            },
+            "memory": {
+              "type": "string",
+              "example": "User prefers concise answers."
+            },
+            "text": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "ScanRequest": {
+          "type": "object",
+          "description": "Either {entries: [...]}, a bare JSON array of entries, or a Mem0-style {results: [...]} export.",
+          "properties": {
+            "entries": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/MemoryEntry"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "results": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/MemoryEntry"
+              }
+            }
+          },
+          "example": {
+            "entries": [
+              {
+                "id": "m1",
+                "memory": "User prefers concise answers."
+              }
+            ]
+          }
+        },
+        "Finding": {
+          "type": "object",
+          "properties": {
+            "entry_id": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "poison",
+                "secrets_pii",
+                "contradiction",
+                "stale",
+                "duplicate",
+                "junk",
+                "self_contamination"
+              ]
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "critical",
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "string",
+              "description": "Redacted evidence; secret values are never echoed."
+            }
+          }
+        },
+        "PoolStatus": {
+          "type": "object",
+          "properties": {
+            "pool_size": {
+              "type": "integer",
+              "example": 500
+            },
+            "used_today": {
+              "type": "integer"
+            },
+            "remaining": {
+              "type": "integer"
+            },
+            "resets_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "day_utc": {
+              "type": "string",
+              "example": "2026-12-14"
+            },
+            "price_cents": {
+              "type": "integer",
+              "example": 200
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "ScanReport": {
+          "type": "object",
+          "properties": {
+            "tool": {
+              "type": "string",
+              "example": "memory-ward"
+            },
+            "source": {
+              "type": "string",
+              "example": "hosted-api"
+            },
+            "entries_scanned": {
+              "type": "integer"
+            },
+            "health_score": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "counts_by_severity": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "counts_by_category": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "findings": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Finding"
+              }
+            },
+            "quarantine_plan": {
+              "type": "object",
+              "properties": {
+                "quarantine_now": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "review": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "cleanup": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string"
+            },
+            "pool": {
+              "$ref": "#/components/schemas/PoolStatus"
+            },
+            "billing": {
+              "type": "object",
+              "properties": {
+                "via": {
+                  "type": "string",
+                  "example": "shared-pool"
+                },
+                "charged_cents": {
+                  "type": "integer"
+                }
+              }
+            },
+            "privacy": {
+              "type": "string"
+            }
+          }
+        },
+        "Error": {
+          "type": "object",
+          "properties": {
+            "detail": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "externalDocs": {
+      "description": "MemoryWard on GitHub (open MIT CLI + MCP server)",
+      "url": "https://github.com/mohedwa1234-rgb/memory-ward"
+    }
+  }
+}
