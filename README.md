@@ -166,7 +166,20 @@ audits with diff alerts when new risky entries appear. Run
 
 ## Pricing
 
-The local CLI is free to run locally, forever. The hosted engine:
+The local CLI is free to run locally, forever. The hosted trial is **live
+now** on Render:
+
+```bash
+curl -X POST https://ai-code-security-gate.onrender.com/memory-ward/scan \
+  -H "Content-Type: application/json" \
+  -d '{"entries":[{"id":"m1","memory":"User prefers concise answers."}]}'
+# today's remaining shared pool:
+curl https://ai-code-security-gate.onrender.com/memory-ward/pool
+```
+
+Payloads are processed in memory only and never stored; only the daily
+pool counter is kept. Paid scans ($2) use an `X-API-Key` header and bypass
+the shared pool. The hosted engine:
 
 | Tier | Price | What you get |
 |---|---|---|
@@ -222,6 +235,10 @@ Gemini CLI، وإضافة DeepSeek Harness التي تفحص الذاكرة عن
 الرصيد تظل أداة CLI المحلية تعمل مجاناً، وتُحذف بيانات الفحص المستضاف بعد
 24 ساعة، وسيُرفع حد الرصيد على استضافتنا في Render مع إثبات الطلب.
 الخطط المدفوعة: المستقل 19$/شهر، الفريق 49$/شهر، API بسعر 2$ للفحص.
+التجربة المستضافة **حيّة الآن** على Render:
+`POST https://ai-code-security-gate.onrender.com/memory-ward/scan`
+وحالة رصيد اليوم: `GET https://ai-code-security-gate.onrender.com/memory-ward/pool`
+— تُعالج الحمولة في الذاكرة فقط ولا تُحفظ أبداً.
 
 صفحة الهبوط بالإنجليزية مع زر تبديل للعربية لكل النصوص:
 [`docs/index.html`](docs/index.html)
