@@ -64,6 +64,10 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="explain the premium hosted engine instead of scanning (no network calls)",
     )
+    subparsers.add_parser(
+        "mcp",
+        help="run the MemoryWard MCP server over stdio (scan_memory + pool_status tools)",
+    )
     return parser
 
 
@@ -74,6 +78,10 @@ def main(argv: list[str] | None = None) -> int:
     if getattr(args, "hosted", False):
         print(HOSTED_INFO)
         return 0
+    if args.command == "mcp":
+        from .mcp_server import serve
+
+        return serve()
     if args.command != "scan":
         parser.print_help()
         return 0

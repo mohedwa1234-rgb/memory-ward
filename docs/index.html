@@ -79,6 +79,7 @@
       <a href="#how" data-i18n="nav_how">How it works</a>
       <a href="#checks" data-i18n="nav_checks">What it checks</a>
       <a href="#open-core" data-i18n="nav_open_core">Open core</a>
+      <a href="#integrations" data-i18n="nav_integrations">Integrations</a>
       <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
       <a href="https://github.com/mohedwa1234-rgb/memory-ward" data-i18n="nav_github">GitHub</a>
       <button id="langToggle" type="button" data-i18n="toggle_label">العربية</button>
@@ -158,6 +159,7 @@
           <li data-i18n="oc_open_2">JSON, JSONL, Markdown, Mem0/Zep export readers</li>
           <li data-i18n="oc_open_3">Terminal, JSON, and Markdown reports with quarantine plan</li>
           <li data-i18n="oc_open_4">CI-friendly exit codes and a GitHub Action example</li>
+          <li data-i18n="oc_open_5">Thin connectors: MCP server, Claude Code plugin, Gemini CLI extension, DeepSeek Harness plugin</li>
         </ul>
       </div>
       <div class="card featured">
@@ -217,6 +219,35 @@ memory-ward scan examples/demo-memory.json</pre>
     <p class="section-intro" style="margin-top:18px" data-i18n="install_note">Exit code is non-zero when critical findings exist, so it drops straight into CI. Run memory-ward --hosted for the premium engine details.</p>
   </section>
 
+  <section id="integrations">
+    <h2 data-i18n="int_title">Integrations</h2>
+    <p class="section-intro" data-i18n="int_intro">Thin open clients for the environments agents actually run in. Every connector calls the same local scanner — offline, no memory content leaves your machine, and the hosted engine stays closed.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3 data-i18n="int_mcp_title">MCP server — any MCP host</h3>
+        <p data-i18n="int_mcp_desc">stdio server with scan_memory and pool_status tools for Claude Code, Cursor, Gemini CLI, and every other MCP host.</p>
+        <pre>memory-ward mcp</pre>
+      </div>
+      <div class="card">
+        <h3 data-i18n="int_claude_title">Claude Code plugin</h3>
+        <p data-i18n="int_claude_desc">A /memory-scan command and a scan-memory skill that audit your Claude Code memory folder or any memory export.</p>
+        <pre>/plugin marketplace add mohedwa1234-rgb/memory-ward
+/plugin install memory-ward@memory-ward</pre>
+      </div>
+      <div class="card">
+        <h3 data-i18n="int_gemini_title">Gemini CLI extension</h3>
+        <p data-i18n="int_gemini_desc">The same /memory-scan command and scan-memory skill, wired into Gemini CLI over MCP.</p>
+        <pre>gemini extensions install https://github.com/mohedwa1234-rgb/memory-ward</pre>
+      </div>
+      <div class="card">
+        <h3 data-i18n="int_dsh_title">DeepSeek Harness plugin</h3>
+        <p data-i18n="int_dsh_desc">Audits the memory store at session start and warns before the first tool call if critical findings exist.</p>
+        <pre>dsh plugin --profile web add ./memory-ward/deepseek-harness</pre>
+      </div>
+    </div>
+    <p class="section-intro" style="margin-top:18px" data-i18n="int_note">Install the open scanner first (pip install from GitHub). The DeepSeek plugin is not yet on npm; the local-clone install works today.</p>
+  </section>
+
   <section id="limits">
     <h2 data-i18n="limits_title">Honest limits</h2>
     <ul class="limits">
@@ -242,6 +273,7 @@ const I18N = {
     nav_how: "How it works",
     nav_checks: "What it checks",
     nav_open_core: "Open core",
+    nav_integrations: "Integrations",
     nav_pricing: "Pricing",
     nav_github: "GitHub",
     hero_eyebrow: "Agent Memory Integrity Monitor",
@@ -291,6 +323,7 @@ const I18N = {
     oc_open_2: "JSON, JSONL, Markdown, Mem0/Zep export readers",
     oc_open_3: "Terminal, JSON, and Markdown reports with quarantine plan",
     oc_open_4: "CI-friendly exit codes and a GitHub Action example",
+    oc_open_5: "Thin connectors: MCP server, Claude Code plugin, Gemini CLI extension, DeepSeek Harness plugin",
     oc_hosted_title: "Hosted engine — premium, closed",
     oc_hosted_1: "Semantic contradiction analysis across the whole store",
     oc_hosted_2: "Stale-fact checks against your source-of-truth documents",
@@ -316,6 +349,17 @@ const I18N = {
     install_title: "Install the open scanner",
     install_intro: "Python 3.10+, zero dependencies. Scan the included demo first:",
     install_note: "Exit code is non-zero when critical findings exist, so it drops straight into CI. Run memory-ward --hosted for the premium engine details.",
+    int_title: "Integrations",
+    int_intro: "Thin open clients for the environments agents actually run in. Every connector calls the same local scanner — offline, no memory content leaves your machine, and the hosted engine stays closed.",
+    int_mcp_title: "MCP server — any MCP host",
+    int_mcp_desc: "stdio server with scan_memory and pool_status tools for Claude Code, Cursor, Gemini CLI, and every other MCP host.",
+    int_claude_title: "Claude Code plugin",
+    int_claude_desc: "A /memory-scan command and a scan-memory skill that audit your Claude Code memory folder or any memory export.",
+    int_gemini_title: "Gemini CLI extension",
+    int_gemini_desc: "The same /memory-scan command and scan-memory skill, wired into Gemini CLI over MCP.",
+    int_dsh_title: "DeepSeek Harness plugin",
+    int_dsh_desc: "Audits the memory store at session start and warns before the first tool call if critical findings exist.",
+    int_note: "Install the open scanner first (pip install from GitHub). The DeepSeek plugin is not yet on npm; the local-clone install works today.",
     limits_title: "Honest limits",
     limit_1: "The open scanner is deterministic: pattern and structure checks. Deep semantic analysis lives in the hosted premium engine.",
     limit_2: "MemoryWard is not a memory store and not a write firewall. It audits the store you already have.",
@@ -329,6 +373,7 @@ const I18N = {
     nav_how: "كيف يعمل",
     nav_checks: "ماذا يفحص",
     nav_open_core: "النواة المفتوحة",
+    nav_integrations: "التكاملات",
     nav_pricing: "الأسعار",
     nav_github: "GitHub",
     hero_eyebrow: "مراقب سلامة ذاكرة الوكيل",
@@ -378,6 +423,7 @@ const I18N = {
     oc_open_2: "قارئات JSON وJSONL وMarkdown وتصدير Mem0/Zep",
     oc_open_3: "تقارير طرفية وJSON وMarkdown مع خطة حجر",
     oc_open_4: "أكواد خروج مناسبة لـ CI ومثال GitHub Action",
+    oc_open_5: "موصلات رفيعة: خادم MCP، وإضافة Claude Code، وامتداد Gemini CLI، وإضافة DeepSeek Harness",
     oc_hosted_title: "المحرك المستضاف — مميز، مغلق",
     oc_hosted_1: "تحليل دلالي للتناقضات عبر المخزن كله",
     oc_hosted_2: "فحص الحقائق القديمة مقابل مستندات مصدر الحقيقة عندك",
@@ -403,6 +449,17 @@ const I18N = {
     install_title: "ثبّت الماسح المفتوح",
     install_intro: "Python 3.10+، بلا أي تبعيات. افحص العينة المرفقة أولاً:",
     install_note: "كود الخروج غير صفري عند وجود نتائج حرجة، فيدخل مباشرة في CI. شغّل memory-ward --hosted لتفاصيل المحرك المميز.",
+    int_title: "التكاملات",
+    int_intro: "عملاء رفيعون مفتوحون للبيئات التي يعمل فيها الوكلاء فعلاً. كل موصل ينادي الماسح المحلي نفسه — دون اتصال، ولا يغادر أي محتوى ذاكرة جهازك، ويبقى المحرك المستضاف مغلقاً.",
+    int_mcp_title: "خادم MCP — لأي مضيف MCP",
+    int_mcp_desc: "خادم stdio بأداتي scan_memory وpool_status لـ Claude Code وCursor وGemini CLI وكل مضيف MCP آخر.",
+    int_claude_title: "إضافة Claude Code",
+    int_claude_desc: "أمر /memory-scan ومهارة scan-memory يدققان مجلد ذاكرة Claude Code عندك أو أي تصدير ذاكرة.",
+    int_gemini_title: "امتداد Gemini CLI",
+    int_gemini_desc: "أمر /memory-scan ومهارة scan-memory نفسهما، موصولان في Gemini CLI عبر MCP.",
+    int_dsh_title: "إضافة DeepSeek Harness",
+    int_dsh_desc: "تفحص مخزن الذاكرة عند بدء الجلسة وتحذّر قبل أول استدعاء أداة إذا وُجدت نتائج حرجة.",
+    int_note: "ثبّت الماسح المفتوح أولاً (pip install من GitHub). إضافة DeepSeek ليست على npm بعد؛ والتثبيت من نسخة محلية يعمل اليوم.",
     limits_title: "حدود صريحة",
     limit_1: "الماسح المفتوح حتمي: فحوصات أنماط وبنية. والتحليل الدلالي العميق يعيش في المحرك المستضاف المميز.",
     limit_2: "MemoryWard ليس مخزن ذاكرة ولا جدار حماية للكتابة. إنه يدقق المخزن الموجود عندك أصلاً.",

@@ -1,0 +1,1 @@
+{"plugin.description":"Audits the agent's long-term memory at session start and warns on poisoned, stale, contradictory, or secret-leaking entries.","plugin.name":"MemoryWard"}

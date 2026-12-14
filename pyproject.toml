@@ -25,6 +25,7 @@ test = ["pytest"]
 
 [project.scripts]
 memory-ward = "memory_ward.cli:main"
+memory-ward-mcp = "memory_ward.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/mohedwa1234-rgb/memory-ward"

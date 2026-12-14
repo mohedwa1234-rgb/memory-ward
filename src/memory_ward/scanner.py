@@ -254,6 +254,16 @@ def _entries_from_markdown(text: str, source: str, stem: str) -> list[Entry]:
     return entries
 
 
+def entries_from_data(data: Any, source: str = "") -> list[Entry]:
+    """Parse memory entries from already-decoded JSON data.
+
+    Accepts a list of entries, a Mem0/Zep-style export object
+    (``results``/``memories``/``entries``/... list), or a flat
+    string-to-string mapping. Used by the MCP server for inline input.
+    """
+    return _entries_from_json_data(data, source)
+
+
 def load_entries(path: str | Path) -> list[Entry]:
     """Load memory entries from a file or a folder of memory files."""
     root = Path(path)

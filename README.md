@@ -52,6 +52,54 @@ Exit code is non-zero when findings at or above `--fail-on` exist
 (default: `critical`), so it drops straight into CI. See
 [`examples/github-action.yml`](examples/github-action.yml).
 
+## Integrations
+
+Thin open clients for the environments agents actually run in. All of
+them call the same local scanner — scans run offline, no memory
+content leaves your machine, and the hosted engine stays closed
+(open core). Install the scanner first
+(`pip install git+https://github.com/mohedwa1234-rgb/memory-ward.git`),
+then pick your environment:
+
+**MCP (any MCP host — Claude Code, Cursor, Gemini CLI, …)** — stdio
+server with `scan_memory` and `pool_status` tools:
+
+```bash
+memory-ward mcp        # or: memory-ward-mcp
+```
+
+```json
+{"mcpServers": {"memory-ward": {"command": "memory-ward", "args": ["mcp"]}}}
+```
+
+**Claude Code plugin** — `/memory-scan` command + `scan-memory` skill
+([`claude-code-plugin/`](claude-code-plugin/README.md)):
+
+```text
+/plugin marketplace add mohedwa1234-rgb/memory-ward
+/plugin install memory-ward@memory-ward
+```
+
+**Gemini CLI extension** — `/memory-scan` command + `scan-memory`
+skill ([`gemini-extension/`](gemini-extension/README.md)):
+
+```bash
+gemini extensions install https://github.com/mohedwa1234-rgb/memory-ward
+```
+
+**DeepSeek Harness plugin** — audits the memory store at session start
+and warns before the first tool call if critical findings exist
+([`deepseek-harness/`](deepseek-harness/README.md)):
+
+```bash
+git clone https://github.com/mohedwa1234-rgb/memory-ward.git
+dsh plugin --profile web add ./memory-ward/deepseek-harness
+```
+
+Then set `memoryPath` in your dsh profile's `cordis.patch.yml`.
+Not yet on npm — publishing is pending the maintainer's npm token;
+the local-clone install works today.
+
 ## What it checks
 
 | Category | What it catches | Severity |
@@ -106,7 +154,9 @@ MemoryWard is **open core**, split honestly:
 
 **Open (this repo, MIT, free forever)** — the local CLI scanner with all
 deterministic checks, input readers (JSON/JSONL/Markdown/Mem0/Zep exports),
-terminal/JSON/Markdown reports, quarantine plan, CI exit codes.
+terminal/JSON/Markdown reports, quarantine plan, CI exit codes, and the
+thin connectors: MCP server, Claude Code plugin, Gemini CLI extension,
+DeepSeek Harness plugin.
 
 **Hosted engine (premium, closed source, not in this repo)** — semantic
 contradiction analysis across the whole store, stale-fact checks against your
@@ -138,7 +188,8 @@ The local CLI is free to run locally, forever. The hosted engine:
 
 ## Roadmap
 
-- [ ] MCP server mode so agents can audit their own memory before a run
+- [x] MCP server mode so agents can audit their own memory before a run
+- [x] Claude Code plugin, Gemini CLI extension, DeepSeek Harness plugin
 - [ ] Hosted engine: semantic contradictions + stale-vs-source-of-truth
 - [ ] Scheduled audits with diff alerts (Indie weekly / Team daily)
 - [ ] More export readers (Letta, LangGraph store, pgvector dumps)
@@ -163,6 +214,9 @@ Zep أو مجلدات ذاكرة Claude Code أو JSON/JSONL) ويكشف: الت
 
 النموذج **نواة مفتوحة (open core)**: الماسح المحلي مفتوح بموجب MIT ومجاني
 للتشغيل محلياً للأبد، والمحرك الدلالي المستضاف مميز ومغلق المصدر.
+الموصلات عملاء رفيعون مفتوحون: خادم MCP، وإضافة Claude Code، وامتداد
+Gemini CLI، وإضافة DeepSeek Harness التي تفحص الذاكرة عند بدء الجلسة
+وتحذّر من النتائج الحرجة. أوامر التثبيت الدقيقة في قسم Integrations أعلاه.
 التجربة المستضافة المجانية: **رصيد مشترك من 500 فحص ذاكرة يومياً لجميع
 المستخدمين معاً** — الأسبقية لمن يأتي أولاً، ويتجدد يومياً؛ وعند نفاد
 الرصيد تظل أداة CLI المحلية تعمل مجاناً، وتُحذف بيانات الفحص المستضاف بعد

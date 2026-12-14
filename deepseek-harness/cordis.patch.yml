@@ -1,0 +1,13 @@
+# Inserts the MemoryWard session-start memory audit into the current DSH profile.
+# Set memoryPath to your agent memory store (JSON/JSONL file, Mem0/Zep export,
+# or a Markdown memory folder). Requires the open scanner on PATH:
+#   pip install git+https://github.com/mohedwa1234-rgb/memory-ward.git
+- insert:
+    - id: memory-ward
+      name: deepseek-harness-memory-ward
+      config:
+        memoryPath: ""
+        command: memory-ward
+        staleDays: 180
+        failOpen: true
+        timeoutMs: 30000
