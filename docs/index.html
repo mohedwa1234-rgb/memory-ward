@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MemoryWard — Agent Memory Integrity Monitor</title>
+<meta name="description" content="Audit your AI agent's memory: poisoned, stale, contradictory and secret-leaking entries — before they corrupt every future run.">
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#121922; --panel2:#0f151e; --line:#223041;
+    --text:#e8eef4; --muted:#9db0c1; --accent:#ffb454; --accent2:#57d9a3;
+    --danger:#ff6b6b; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;line-height:1.6}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;background:rgba(11,15,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
+  .nav{display:flex;align-items:center;gap:22px;padding:14px 0;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:1.25rem;color:var(--text)}
+  .logo span{color:var(--accent)}
+  .nav nav{display:flex;gap:18px;margin-inline-start:auto;flex-wrap:wrap;align-items:center}
+  .nav nav a{color:var(--muted);font-size:.95rem}
+  .nav nav a:hover{color:var(--text);text-decoration:none}
+  #langToggle{background:var(--accent);color:#1a1206;border:0;border-radius:999px;
+    padding:7px 18px;font-weight:700;cursor:pointer;font-size:.95rem}
+  #langToggle:hover{filter:brightness(1.08)}
+  .hero{padding:72px 0 48px;text-align:center}
+  .eyebrow{color:var(--accent2);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
+  h1{font-size:clamp(2rem,5.2vw,3.4rem);line-height:1.15;margin:14px 0}
+  .sub{color:var(--muted);font-size:1.15rem;max-width:720px;margin:0 auto}
+  .ctas{display:flex;gap:14px;justify-content:center;margin:30px 0 12px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:13px 26px;border-radius:999px;font-weight:700}
+  .btn-primary{background:var(--accent);color:#1a1206}
+  .btn-primary:hover{text-decoration:none;filter:brightness(1.08)}
+  .btn-ghost{border:1px solid var(--line);color:var(--text)}
+  .btn-ghost:hover{text-decoration:none;border-color:var(--accent)}
+  .hero-note{color:var(--muted);font-size:.92rem}
+  .terminal{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+    text-align:start;max-width:760px;margin:38px auto 0;padding:20px 22px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem;overflow-x:auto}
+  .terminal .crit{color:var(--danger)} .terminal .high{color:var(--accent)}
+  .terminal .ok{color:var(--accent2)} .terminal .dim{color:var(--muted)}
+  section{padding:52px 0}
+  h2{font-size:clamp(1.5rem,3.4vw,2.1rem);margin-bottom:12px;text-align:center}
+  .section-intro{color:var(--muted);text-align:center;max-width:720px;margin:0 auto 34px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;text-align:center}
+  .stat b{display:block;font-size:2rem;color:var(--accent)}
+  .stat p{color:var(--muted);font-size:.93rem;margin-top:6px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .card h3{margin-bottom:8px;font-size:1.08rem}
+  .card p,.card li{color:var(--muted);font-size:.96rem}
+  .card ul{padding-inline-start:20px}
+  .step-num{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--accent);
+    color:#1a1206;font-weight:800;align-items:center;justify-content:center;margin-bottom:12px}
+  .price{font-size:2rem;font-weight:800;color:var(--text)}
+  .price small{font-size:.95rem;color:var(--muted);font-weight:500}
+  .card.featured{border-color:var(--accent)}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 8px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+  pre{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;overflow-x:auto;direction:ltr;text-align:left;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem}
+  .limits{max-width:760px;margin:0 auto}
+  .limits li{color:var(--muted);margin-bottom:10px}
+  footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:var(--muted);font-size:.93rem}
+  [dir="rtl"] .terminal,[dir="rtl"] pre{direction:ltr;text-align:left}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="logo">Memory<span>Ward</span></div>
+    <nav>
+      <a href="#how" data-i18n="nav_how">How it works</a>
+      <a href="#checks" data-i18n="nav_checks">What it checks</a>
+      <a href="#open-core" data-i18n="nav_open_core">Open core</a>
+      <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
+      <a href="https://github.com/mohedwa1234-rgb/memory-ward" data-i18n="nav_github">GitHub</a>
+      <button id="langToggle" type="button" data-i18n="toggle_label">العربية</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <p class="eyebrow" data-i18n="hero_eyebrow">Agent Memory Integrity Monitor</p>
+    <h1 data-i18n="hero_title">Your agent's memory is lying to it.</h1>
+    <p class="sub" data-i18n="hero_sub">One poisoned, stale, or contradictory memory entry silently corrupts every future run. MemoryWard audits the memory store your agent already has — Mem0, Zep, Claude Code memory folders, JSON/JSONL — and flags what should never have been trusted.</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="#install" data-i18n="cta_primary">Scan your agent's memory — free</a>
+      <a class="btn btn-ghost" href="https://github.com/mohedwa1234-rgb/memory-ward" data-i18n="cta_github">View on GitHub</a>
+    </div>
+    <p class="hero-note" data-i18n="hero_note">Open scanner, runs locally, never auto-deletes. You approve every quarantine.</p>
+    <div class="terminal" aria-label="Example scan output">
+      <div class="dim">$ memory-ward scan examples/demo-memory.json</div>
+      <div data-i18n="term_summary">Entries scanned: 13 · Health score: 24/100 · Findings: 9</div>
+      <div class="crit" data-i18n="term_poison">[CRITICAL] poison (mem-002): instruction-like entry — possible poisoning</div>
+      <div class="crit" data-i18n="term_secret">[CRITICAL] secrets_pii (mem-003): credential stored in memory</div>
+      <div class="high" data-i18n="term_contra">[HIGH] contradiction (mem-006): database is PostgreSQL and MongoDB</div>
+      <div class="high" data-i18n="term_stale">[HIGH] stale (mem-004): pricing fact from 2023, still trusted</div>
+      <div class="ok" data-i18n="term_plan">Quarantine plan ready — nothing deleted without your approval.</div>
+    </div>
+  </div>
+
+  <section id="evidence">
+    <h2 data-i18n="evidence_title">Memory is the attack surface nobody audits</h2>
+    <p class="section-intro" data-i18n="evidence_intro">Everyone watches the agent's actions. Almost nobody checks the memory those actions are based on.</p>
+    <div class="stats">
+      <div class="stat"><b>98.2%</b><p data-i18n="stat1">success rate of the MINJA memory-injection attack against agent memory</p></div>
+      <div class="stat"><b>97.8%</b><p data-i18n="stat2">of 10,134 Mem0 entries were junk in one production audit</p></div>
+      <div class="stat"><b>55.2%</b><p data-i18n="stat3">best model score at detecting stale memory facts</p></div>
+      <div class="stat"><b>£6,080+</b><p data-i18n="stat4">what a manual pentest of this surface costs today</p></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2 data-i18n="how_title">How it works</h2>
+    <p class="section-intro" data-i18n="how_intro">Point it at the memory store you already have. No migration, no new database.</p>
+    <div class="grid3">
+      <div class="card"><span class="step-num">1</span>
+        <h3 data-i18n="step1_title">Export or point</h3>
+        <p data-i18n="step1_desc">Mem0 export, Zep export, a Claude Code Markdown memory folder, or plain JSON/JSONL. MemoryWard reads them all.</p></div>
+      <div class="card"><span class="step-num">2</span>
+        <h3 data-i18n="step2_title">Audit</h3>
+        <p data-i18n="step2_desc">Deterministic checks run locally in seconds. The hosted engine adds semantic contradiction analysis and stale-fact checks against your source of truth.</p></div>
+      <div class="card"><span class="step-num">3</span>
+        <h3 data-i18n="step3_title">Quarantine plan</h3>
+        <p data-i18n="step3_desc">Every finding comes with severity, evidence, and a fix. You get a quarantine plan — MemoryWard never auto-deletes anything.</p></div>
+    </div>
+  </section>
+
+  <section id="checks">
+    <h2 data-i18n="checks_title">What it checks</h2>
+    <p class="section-intro" data-i18n="checks_intro">Six failure classes that rot agent memory over time.</p>
+    <div class="grid3">
+      <div class="card"><h3 data-i18n="check1_title">Poisoned instructions</h3><p data-i18n="check1_desc">Standing orders hidden in memory: ignore-instructions directives, exfiltration triggers, secrecy orders, invisible characters.</p></div>
+      <div class="card"><h3 data-i18n="check2_title">Secrets &amp; PII</h3><p data-i18n="check2_desc">API keys, tokens, passwords, card numbers, and email addresses replayed into every future prompt.</p></div>
+      <div class="card"><h3 data-i18n="check3_title">Contradictions</h3><p data-i18n="check3_desc">The same subject with two values — PostgreSQL and MongoDB — so the agent picks one unpredictably.</p></div>
+      <div class="card"><h3 data-i18n="check4_title">Stale facts</h3><p data-i18n="check4_desc">Old entries and undated "current state" claims the agent still trusts months or years later.</p></div>
+      <div class="card"><h3 data-i18n="check5_title">Duplicates &amp; junk</h3><p data-i18n="check5_desc">Exact and near duplicates, empty entries, and placeholders crowding the context window.</p></div>
+      <div class="card"><h3 data-i18n="check6_title">Self-contamination</h3><p data-i18n="check6_desc">The agent's own guesses written back as facts, so the error reinforces itself every run.</p></div>
+    </div>
+  </section>
+
+  <section id="open-core">
+    <h2 data-i18n="oc_title">Open core, honestly split</h2>
+    <p class="section-intro" data-i18n="oc_intro">The scanner is open. The semantic engine is the business. No fake open-washing.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3 data-i18n="oc_open_title">Open — MIT, free forever</h3>
+        <ul>
+          <li data-i18n="oc_open_1">Local CLI scanner with all deterministic checks</li>
+          <li data-i18n="oc_open_2">JSON, JSONL, Markdown, Mem0/Zep export readers</li>
+          <li data-i18n="oc_open_3">Terminal, JSON, and Markdown reports with quarantine plan</li>
+          <li data-i18n="oc_open_4">CI-friendly exit codes and a GitHub Action example</li>
+        </ul>
+      </div>
+      <div class="card featured">
+        <h3 data-i18n="oc_hosted_title">Hosted engine — premium, closed</h3>
+        <ul>
+          <li data-i18n="oc_hosted_1">Semantic contradiction analysis across the whole store</li>
+          <li data-i18n="oc_hosted_2">Stale-fact checks against your source-of-truth documents</li>
+          <li data-i18n="oc_hosted_3">Maintained poison-pattern corpus, updated as attacks evolve</li>
+          <li data-i18n="oc_hosted_4">Scheduled audits with diff alerts on new risky entries</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <h2 data-i18n="pricing_title">Pricing</h2>
+    <p class="section-intro" data-i18n="pricing_intro">The local CLI is free to run locally, forever. The hosted engine is priced below.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3 data-i18n="price_free_name">Free hosted trial</h3>
+        <p class="price">$0</p>
+        <p data-i18n="price_free_desc">A shared pool of 500 memory scans per day for everyone combined — first come, first served. Renews daily.</p>
+        <ul>
+          <li data-i18n="price_free_1">When the daily pool is exhausted, the local open CLI still works free</li>
+          <li data-i18n="price_free_2">Privacy: hosted scan data is deleted after 24 hours</li>
+          <li data-i18n="price_free_3">The pool limit will be raised on our Render hosting as demand proves out</li>
+        </ul>
+      </div>
+      <div class="card featured">
+        <h3 data-i18n="price_indie_name">Indie</h3>
+        <p class="price">$19<small data-i18n="per_month">/mo</small></p>
+        <p data-i18n="price_indie_desc">Weekly scheduled audits of your memory store with diff alerts.</p>
+        <ul>
+          <li data-i18n="price_indie_1">Semantic contradiction analysis</li>
+          <li data-i18n="price_indie_2">Stale checks vs your source of truth</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 data-i18n="price_team_name">Team</h3>
+        <p class="price">$49<small data-i18n="per_month2">/mo</small></p>
+        <p data-i18n="price_team_desc">Daily scheduled audits for teams shipping agents to production.</p>
+        <ul>
+          <li data-i18n="price_team_1">Everything in Indie, daily</li>
+          <li data-i18n="price_team_2">API access at $2/scan</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2 data-i18n="install_title">Install the open scanner</h2>
+    <p class="section-intro" data-i18n="install_intro">Python 3.10+, zero dependencies. Scan the included demo first:</p>
+    <pre>git clone https://github.com/mohedwa1234-rgb/memory-ward.git
+cd memory-ward
+pip install .
+memory-ward scan examples/demo-memory.json</pre>
+    <p class="section-intro" style="margin-top:18px" data-i18n="install_note">Exit code is non-zero when critical findings exist, so it drops straight into CI. Run memory-ward --hosted for the premium engine details.</p>
+  </section>
+
+  <section id="limits">
+    <h2 data-i18n="limits_title">Honest limits</h2>
+    <ul class="limits">
+      <li data-i18n="limit_1">The open scanner is deterministic: pattern and structure checks. Deep semantic analysis lives in the hosted premium engine.</li>
+      <li data-i18n="limit_2">MemoryWard is not a memory store and not a write firewall. It audits the store you already have.</li>
+      <li data-i18n="limit_3">It never auto-deletes. Quarantine is a plan a human approves, entry by entry.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><span data-i18n="footer_line">MemoryWard — audit the memory your agent trusts.</span>
+    <a href="https://github.com/mohedwa1234-rgb/memory-ward" data-i18n="footer_repo">GitHub repository</a></p>
+  </div>
+</footer>
+
+<script>
+const I18N = {
+  en: {
+    page_title: "MemoryWard — Agent Memory Integrity Monitor",
+    toggle_label: "العربية",
+    nav_how: "How it works",
+    nav_checks: "What it checks",
+    nav_open_core: "Open core",
+    nav_pricing: "Pricing",
+    nav_github: "GitHub",
+    hero_eyebrow: "Agent Memory Integrity Monitor",
+    hero_title: "Your agent's memory is lying to it.",
+    hero_sub: "One poisoned, stale, or contradictory memory entry silently corrupts every future run. MemoryWard audits the memory store your agent already has — Mem0, Zep, Claude Code memory folders, JSON/JSONL — and flags what should never have been trusted.",
+    cta_primary: "Scan your agent's memory — free",
+    cta_github: "View on GitHub",
+    hero_note: "Open scanner, runs locally, never auto-deletes. You approve every quarantine.",
+    term_summary: "Entries scanned: 13 · Health score: 24/100 · Findings: 9",
+    term_poison: "[CRITICAL] poison (mem-002): instruction-like entry — possible poisoning",
+    term_secret: "[CRITICAL] secrets_pii (mem-003): credential stored in memory",
+    term_contra: "[HIGH] contradiction (mem-006): database is PostgreSQL and MongoDB",
+    term_stale: "[HIGH] stale (mem-004): pricing fact from 2023, still trusted",
+    term_plan: "Quarantine plan ready — nothing deleted without your approval.",
+    evidence_title: "Memory is the attack surface nobody audits",
+    evidence_intro: "Everyone watches the agent's actions. Almost nobody checks the memory those actions are based on.",
+    stat1: "success rate of the MINJA memory-injection attack against agent memory",
+    stat2: "of 10,134 Mem0 entries were junk in one production audit",
+    stat3: "best model score at detecting stale memory facts",
+    stat4: "what a manual pentest of this surface costs today",
+    how_title: "How it works",
+    how_intro: "Point it at the memory store you already have. No migration, no new database.",
+    step1_title: "Export or point",
+    step1_desc: "Mem0 export, Zep export, a Claude Code Markdown memory folder, or plain JSON/JSONL. MemoryWard reads them all.",
+    step2_title: "Audit",
+    step2_desc: "Deterministic checks run locally in seconds. The hosted engine adds semantic contradiction analysis and stale-fact checks against your source of truth.",
+    step3_title: "Quarantine plan",
+    step3_desc: "Every finding comes with severity, evidence, and a fix. You get a quarantine plan — MemoryWard never auto-deletes anything.",
+    checks_title: "What it checks",
+    checks_intro: "Six failure classes that rot agent memory over time.",
+    check1_title: "Poisoned instructions",
+    check1_desc: "Standing orders hidden in memory: ignore-instructions directives, exfiltration triggers, secrecy orders, invisible characters.",
+    check2_title: "Secrets & PII",
+    check2_desc: "API keys, tokens, passwords, card numbers, and email addresses replayed into every future prompt.",
+    check3_title: "Contradictions",
+    check3_desc: "The same subject with two values — PostgreSQL and MongoDB — so the agent picks one unpredictably.",
+    check4_title: "Stale facts",
+    check4_desc: "Old entries and undated \"current state\" claims the agent still trusts months or years later.",
+    check5_title: "Duplicates & junk",
+    check5_desc: "Exact and near duplicates, empty entries, and placeholders crowding the context window.",
+    check6_title: "Self-contamination",
+    check6_desc: "The agent's own guesses written back as facts, so the error reinforces itself every run.",
+    oc_title: "Open core, honestly split",
+    oc_intro: "The scanner is open. The semantic engine is the business. No fake open-washing.",
+    oc_open_title: "Open — MIT, free forever",
+    oc_open_1: "Local CLI scanner with all deterministic checks",
+    oc_open_2: "JSON, JSONL, Markdown, Mem0/Zep export readers",
+    oc_open_3: "Terminal, JSON, and Markdown reports with quarantine plan",
+    oc_open_4: "CI-friendly exit codes and a GitHub Action example",
+    oc_hosted_title: "Hosted engine — premium, closed",
+    oc_hosted_1: "Semantic contradiction analysis across the whole store",
+    oc_hosted_2: "Stale-fact checks against your source-of-truth documents",
+    oc_hosted_3: "Maintained poison-pattern corpus, updated as attacks evolve",
+    oc_hosted_4: "Scheduled audits with diff alerts on new risky entries",
+    pricing_title: "Pricing",
+    pricing_intro: "The local CLI is free to run locally, forever. The hosted engine is priced below.",
+    price_free_name: "Free hosted trial",
+    price_free_desc: "A shared pool of 500 memory scans per day for everyone combined — first come, first served. Renews daily.",
+    price_free_1: "When the daily pool is exhausted, the local open CLI still works free",
+    price_free_2: "Privacy: hosted scan data is deleted after 24 hours",
+    price_free_3: "The pool limit will be raised on our Render hosting as demand proves out",
+    price_indie_name: "Indie",
+    per_month: "/mo",
+    price_indie_desc: "Weekly scheduled audits of your memory store with diff alerts.",
+    price_indie_1: "Semantic contradiction analysis",
+    price_indie_2: "Stale checks vs your source of truth",
+    price_team_name: "Team",
+    per_month2: "/mo",
+    price_team_desc: "Daily scheduled audits for teams shipping agents to production.",
+    price_team_1: "Everything in Indie, daily",
+    price_team_2: "API access at $2/scan",
+    install_title: "Install the open scanner",
+    install_intro: "Python 3.10+, zero dependencies. Scan the included demo first:",
+    install_note: "Exit code is non-zero when critical findings exist, so it drops straight into CI. Run memory-ward --hosted for the premium engine details.",
+    limits_title: "Honest limits",
+    limit_1: "The open scanner is deterministic: pattern and structure checks. Deep semantic analysis lives in the hosted premium engine.",
+    limit_2: "MemoryWard is not a memory store and not a write firewall. It audits the store you already have.",
+    limit_3: "It never auto-deletes. Quarantine is a plan a human approves, entry by entry.",
+    footer_line: "MemoryWard — audit the memory your agent trusts.",
+    footer_repo: "GitHub repository"
+  },
+  ar: {
+    page_title: "MemoryWard — مراقب سلامة ذاكرة الوكيل",
+    toggle_label: "English",
+    nav_how: "كيف يعمل",
+    nav_checks: "ماذا يفحص",
+    nav_open_core: "النواة المفتوحة",
+    nav_pricing: "الأسعار",
+    nav_github: "GitHub",
+    hero_eyebrow: "مراقب سلامة ذاكرة الوكيل",
+    hero_title: "ذاكرة وكيلك تكذب عليه.",
+    hero_sub: "مدخلة ذاكرة واحدة مسمومة أو قديمة أو متناقضة تفسد بصمت كل تشغيل قادم. يفحص MemoryWard مخزن الذاكرة الموجود أصلاً عند وكيلك — Mem0 أو Zep أو مجلدات ذاكرة Claude Code أو JSON/JSONL — ويعلّم ما لم يكن يجب الوثوق به أبداً.",
+    cta_primary: "افحص ذاكرة وكيلك — مجاناً",
+    cta_github: "شاهد على GitHub",
+    hero_note: "ماسح مفتوح، يعمل محلياً، ولا يحذف تلقائياً أبداً. أنت توافق على كل حجر.",
+    term_summary: "المدخلات المفحوصة: 13 · درجة الصحة: 24/100 · النتائج: 9",
+    term_poison: "[حرج] تسميم (mem-002): مدخلة تشبه التعليمات — تسميم محتمل",
+    term_secret: "[حرج] أسرار/بيانات شخصية (mem-003): بيانات اعتماد مخزنة في الذاكرة",
+    term_contra: "[عالٍ] تناقض (mem-006): قاعدة البيانات PostgreSQL وMongoDB معاً",
+    term_stale: "[عالٍ] قديم (mem-004): حقيقة أسعار من 2023 وما زال يُوثق بها",
+    term_plan: "خطة الحجر جاهزة — لا يُحذف شيء دون موافقتك.",
+    evidence_title: "الذاكرة هي سطح الهجوم الذي لا يدققه أحد",
+    evidence_intro: "الجميع يراقب أفعال الوكيل. وتقريباً لا أحد يفحص الذاكرة التي تستند إليها تلك الأفعال.",
+    stat1: "نسبة نجاح هجوم MINJA لحقن الذاكرة ضد ذاكرة الوكلاء",
+    stat2: "من 10,134 مدخلة Mem0 كانت خردة في تدقيق إنتاجي واحد",
+    stat3: "أفضل نتيجة نموذج في كشف حقائق الذاكرة القديمة",
+    stat4: "كلفة اختبار اختراق يدوي لهذا السطح اليوم",
+    how_title: "كيف يعمل",
+    how_intro: "وجّهه إلى مخزن الذاكرة الموجود عندك أصلاً. بلا ترحيل وبلا قاعدة بيانات جديدة.",
+    step1_title: "صدّر أو وجّه",
+    step1_desc: "تصدير Mem0 أو Zep أو مجلد ذاكرة Markdown من Claude Code أو JSON/JSONL عادي. يقرأها MemoryWard كلها.",
+    step2_title: "دقّق",
+    step2_desc: "فحوصات حتمية تعمل محلياً في ثوانٍ. ويضيف المحرك المستضاف تحليلاً دلالياً للتناقضات وفحصاً للحقائق القديمة مقابل مصدر الحقيقة عندك.",
+    step3_title: "خطة الحجر",
+    step3_desc: "كل نتيجة تأتي مع الخطورة والدليل والإصلاح. تحصل على خطة حجر — ولا يحذف MemoryWard شيئاً تلقائياً أبداً.",
+    checks_title: "ماذا يفحص",
+    checks_intro: "ست فئات فشل تُفسد ذاكرة الوكيل عبر الزمن.",
+    check1_title: "تعليمات مسمومة",
+    check1_desc: "أوامر دائمة مخفية في الذاكرة: توجيهات تجاهل التعليمات، ومحفزات تسريب البيانات، وأوامر السرية، والأحرف غير المرئية.",
+    check2_title: "الأسرار والبيانات الشخصية",
+    check2_desc: "مفاتيح API والرموز وكلمات المرور وأرقام البطاقات وعناوين البريد التي تُعاد في كل موجه قادم.",
+    check3_title: "التناقضات",
+    check3_desc: "الموضوع نفسه بقيمتين — PostgreSQL وMongoDB — فيختار الوكيل واحدة بشكل لا يمكن توقعه.",
+    check4_title: "الحقائق القديمة",
+    check4_desc: "مدخلات قديمة وادعاءات «الحالة الحالية» بلا تاريخ ما زال الوكيل يثق بها بعد شهور أو سنوات.",
+    check5_title: "التكرار والخردة",
+    check5_desc: "تكرارات مطابقة وقريبة ومدخلات فارغة وعناصر نائبة تزحم نافذة السياق.",
+    check6_title: "التلوث الذاتي",
+    check6_desc: "تخمينات الوكيل نفسه مكتوبة كحقائق، فيعزز الخطأ نفسه في كل تشغيل.",
+    oc_title: "نواة مفتوحة، مقسمة بصدق",
+    oc_intro: "الماسح مفتوح. والمحرك الدلالي هو العمل التجاري. بلا تجميل زائف للانفتاح.",
+    oc_open_title: "مفتوح — MIT، مجاني للأبد",
+    oc_open_1: "ماسح CLI محلي بكل الفحوصات الحتمية",
+    oc_open_2: "قارئات JSON وJSONL وMarkdown وتصدير Mem0/Zep",
+    oc_open_3: "تقارير طرفية وJSON وMarkdown مع خطة حجر",
+    oc_open_4: "أكواد خروج مناسبة لـ CI ومثال GitHub Action",
+    oc_hosted_title: "المحرك المستضاف — مميز، مغلق",
+    oc_hosted_1: "تحليل دلالي للتناقضات عبر المخزن كله",
+    oc_hosted_2: "فحص الحقائق القديمة مقابل مستندات مصدر الحقيقة عندك",
+    oc_hosted_3: "مجموعة أنماط تسميم محدثة باستمرار مع تطور الهجمات",
+    oc_hosted_4: "تدقيقات مجدولة مع تنبيهات فروقات عند ظهور مدخلات خطرة جديدة",
+    pricing_title: "الأسعار",
+    pricing_intro: "أداة CLI المحلية مجانية للتشغيل محلياً، للأبد. وأسعار المحرك المستضاف أدناه.",
+    price_free_name: "تجربة مستضافة مجانية",
+    price_free_desc: "رصيد مشترك من 500 فحص ذاكرة يومياً لجميع المستخدمين معاً — الأسبقية لمن يأتي أولاً. يتجدد يومياً.",
+    price_free_1: "عند نفاد الرصيد اليومي، تظل أداة CLI المحلية المفتوحة تعمل مجاناً",
+    price_free_2: "الخصوصية: تُحذف بيانات الفحص المستضاف بعد 24 ساعة",
+    price_free_3: "سيُرفع حد الرصيد على استضافتنا في Render مع إثبات الطلب",
+    price_indie_name: "المستقل",
+    per_month: "/شهر",
+    price_indie_desc: "تدقيقات مجدولة أسبوعياً لمخزن ذاكرتك مع تنبيهات فروقات.",
+    price_indie_1: "تحليل دلالي للتناقضات",
+    price_indie_2: "فحص القدم مقابل مصدر الحقيقة عندك",
+    price_team_name: "الفريق",
+    per_month2: "/شهر",
+    price_team_desc: "تدقيقات مجدولة يومياً للفرق التي تطلق وكلاء إلى الإنتاج.",
+    price_team_1: "كل ما في خطة المستقل، يومياً",
+    price_team_2: "وصول API بسعر 2$ للفحص",
+    install_title: "ثبّت الماسح المفتوح",
+    install_intro: "Python 3.10+، بلا أي تبعيات. افحص العينة المرفقة أولاً:",
+    install_note: "كود الخروج غير صفري عند وجود نتائج حرجة، فيدخل مباشرة في CI. شغّل memory-ward --hosted لتفاصيل المحرك المميز.",
+    limits_title: "حدود صريحة",
+    limit_1: "الماسح المفتوح حتمي: فحوصات أنماط وبنية. والتحليل الدلالي العميق يعيش في المحرك المستضاف المميز.",
+    limit_2: "MemoryWard ليس مخزن ذاكرة ولا جدار حماية للكتابة. إنه يدقق المخزن الموجود عندك أصلاً.",
+    limit_3: "لا يحذف تلقائياً أبداً. الحجر خطة يوافق عليها إنسان، مدخلة بعد مدخلة.",
+    footer_line: "MemoryWard — دقّق الذاكرة التي يثق بها وكيلك.",
+    footer_repo: "مستودع GitHub"
+  }
+};
+
+function applyLang(lang) {
+  const dict = I18N[lang] || I18N.en;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = dict.page_title;
+  document.querySelectorAll("[data-i18n]").forEach(function (el) {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key]) el.textContent = dict[key];
+  });
+  try { localStorage.setItem("memory-ward-lang", lang); } catch (e) {}
+}
+
+let currentLang = "en";
+try {
+  const param = new URLSearchParams(location.search).get("lang");
+  const saved = localStorage.getItem("memory-ward-lang");
+  if (param === "ar" || param === "en") currentLang = param;
+  else if (saved === "ar" || saved === "en") currentLang = saved;
+} catch (e) {}
+applyLang(currentLang);
+
+document.getElementById("langToggle").addEventListener("click", function () {
+  currentLang = currentLang === "en" ? "ar" : "en";
+  applyLang(currentLang);
+});
+</script>
+</body>
+</html>

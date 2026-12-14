@@ -1,0 +1,43 @@
+# Example: audit agent memory in CI with MemoryWard.
+# Copy this file to .github/workflows/memory-ward.yml in your repo and
+# point the scan path at your exported memory store.
+name: MemoryWard memory audit
+
+on:
+  push:
+    paths:
+      - "memory/**"
+  schedule:
+    # Weekly audit, Mondays 06:00 UTC. Memory rots over time, not per commit.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  memory-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install MemoryWard (open scanner)
+        run: pip install "git+https://github.com/mohedwa1234-rgb/memory-ward.git"
+
+      - name: Scan agent memory
+        # Exits non-zero when critical findings exist (poison, secrets).
+        # Use --fail-on high to also fail on contradictions and stale facts.
+        run: |
+          memory-ward scan memory/ \
+            --stale-days 180 \
+            --format markdown \
+            --output memory-ward-report.md \
+            --fail-on critical
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: memory-ward-report
+          path: memory-ward-report.md
