@@ -10,6 +10,8 @@ auto-deletes: you get findings with evidence and a quarantine plan you approve.
 🌐 Landing page (English, with an Arabic toggle for every text):
 [mohedwa1234-rgb.github.io/memory-ward](https://mohedwa1234-rgb.github.io/memory-ward/)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-mohedwa1234-rgb-memory-ward-ac5f9f9f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-mohedwa1234-rgb-memory-ward-ac5f9f9f)
+
 [![MemoryWard MCP server](https://glama.ai/mcp/servers/mohedwa1234-rgb/memory-ward/badges/score.svg)](https://glama.ai/mcp/servers/mohedwa1234-rgb/memory-ward) [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/mohedwa1234-rgb/memory-ward)
 
 ## Why
