@@ -10,6 +10,8 @@ auto-deletes: you get findings with evidence and a quarantine plan you approve.
 🌐 Landing page (English, with an Arabic toggle for every text):
 [mohedwa1234-rgb.github.io/memory-ward](https://mohedwa1234-rgb.github.io/memory-ward/)
 
+[![MemoryWard MCP server](https://glama.ai/mcp/servers/mohedwa1234-rgb/memory-ward/badges/score.svg)](https://glama.ai/mcp/servers/mohedwa1234-rgb/memory-ward) [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/mohedwa1234-rgb/memory-ward)
+
 ## Why
 
 Everyone watches the agent's actions. Almost nobody checks the memory those
