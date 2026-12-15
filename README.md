@@ -176,17 +176,17 @@ now** on Render:
 curl -X POST https://ai-code-security-gate.onrender.com/memory-ward/scan \
   -H "Content-Type: application/json" \
   -d '{"entries":[{"id":"m1","memory":"User prefers concise answers."}]}'
-# today's remaining shared pool:
+# free-trial status:
 curl https://ai-code-security-gate.onrender.com/memory-ward/pool
 ```
 
-Payloads are processed in memory only and never stored; only the daily
-pool counter is kept. Paid scans ($2) use an `X-API-Key` header and bypass
-the shared pool. The hosted engine:
+Payloads are processed in memory only and never stored. The free trial is
+**2 hosted scans per day**; after that, paid scans ($2) use an `X-API-Key`
+header, or subscribe on RapidAPI. The hosted engine:
 
 | Tier | Price | What you get |
 |---|---|---|
-| **Free hosted trial** | $0 | A **shared pool of 500 memory scans per day for everyone combined** — first come, first served. Renews daily. When the daily pool is exhausted, the local open CLI still works free. **Privacy: hosted scan data is deleted after 24 hours.** The pool limit will be raised on our Render hosting as demand proves out. |
+| **Free hosted trial** | $0 | **2 free hosted scans per day.** After that, paid access via RapidAPI subscription or an API key at $2/scan. The local open CLI stays free to run locally, unlimited. **Privacy: hosted scan data is deleted after 24 hours.** |
 | **Indie** | $19/mo | Weekly scheduled audits with diff alerts, semantic contradiction analysis, stale checks vs your source of truth |
 | **Team** | $49/mo | Daily scheduled audits, everything in Indie |
 | **API** | $2/scan | Programmatic hosted scans |
@@ -233,14 +233,14 @@ Zep أو مجلدات ذاكرة Claude Code أو JSON/JSONL) ويكشف: الت
 الموصلات عملاء رفيعون مفتوحون: خادم MCP، وإضافة Claude Code، وامتداد
 Gemini CLI، وإضافة DeepSeek Harness التي تفحص الذاكرة عند بدء الجلسة
 وتحذّر من النتائج الحرجة. أوامر التثبيت الدقيقة في قسم Integrations أعلاه.
-التجربة المستضافة المجانية: **رصيد مشترك من 500 فحص ذاكرة يومياً لجميع
-المستخدمين معاً** — الأسبقية لمن يأتي أولاً، ويتجدد يومياً؛ وعند نفاد
-الرصيد تظل أداة CLI المحلية تعمل مجاناً، وتُحذف بيانات الفحص المستضاف بعد
-24 ساعة، وسيُرفع حد الرصيد على استضافتنا في Render مع إثبات الطلب.
+التجربة المستضافة المجانية: **فحصان مستضافان مجانيان يومياً**؛ بعدها
+الوصول المدفوع باشتراك RapidAPI أو مفتاح API بسعر 2$ للفحص. أداة CLI
+المحلية تظل مجانية للتشغيل محلياً بلا حد، وتُحذف بيانات الفحص المستضاف
+بعد 24 ساعة.
 الخطط المدفوعة: المستقل 19$/شهر، الفريق 49$/شهر، API بسعر 2$ للفحص.
 التجربة المستضافة **حيّة الآن** على Render:
 `POST https://ai-code-security-gate.onrender.com/memory-ward/scan`
-وحالة رصيد اليوم: `GET https://ai-code-security-gate.onrender.com/memory-ward/pool`
+وحالة التجربة المجانية: `GET https://ai-code-security-gate.onrender.com/memory-ward/pool`
 — تُعالج الحمولة في الذاكرة فقط ولا تُحفظ أبداً.
 
 صفحة الهبوط بالإنجليزية مع زر تبديل للعربية لكل النصوص:

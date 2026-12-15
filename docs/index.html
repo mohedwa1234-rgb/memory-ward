@@ -181,17 +181,17 @@
       <div class="card">
         <h3 data-i18n="price_free_name">Free hosted trial</h3>
         <p class="price">$0</p>
-        <p data-i18n="price_free_desc">A shared pool of 500 memory scans per day for everyone combined — first come, first served. Renews daily.</p>
+        <p data-i18n="price_free_desc">2 free hosted scans per day. After that, paid access via RapidAPI subscription or an API key at $2/scan.</p>
         <ul>
-          <li data-i18n="price_free_1">When the daily pool is exhausted, the local open CLI still works free</li>
+          <li data-i18n="price_free_1">The local open CLI stays free to run locally, unlimited</li>
           <li data-i18n="price_free_2">Privacy: hosted scan data is deleted after 24 hours</li>
-          <li data-i18n="price_free_3">The pool limit will be raised on our Render hosting as demand proves out</li>
+          <li data-i18n="price_free_3">Paid: subscribe on RapidAPI or get an API key at $2/scan</li>
         </ul>
         <p data-i18n="price_free_live">Live now on Render: POST your memory entries to the hosted trial endpoint. Processed in memory only — never stored.</p>
         <pre>curl -X POST https://ai-code-security-gate.onrender.com/memory-ward/scan \
   -H "Content-Type: application/json" \
   -d '{"entries":[{"id":"m1","memory":"User prefers concise answers."}]}'</pre>
-        <p><a href="https://ai-code-security-gate.onrender.com/memory-ward/pool" data-i18n="price_free_pool">Check today's remaining pool</a></p>
+        <p><a href="https://ai-code-security-gate.onrender.com/memory-ward/pool" data-i18n="price_free_pool">Check free-trial status</a></p>
       </div>
       <div class="card featured">
         <h3 data-i18n="price_indie_name">Indie</h3>
@@ -342,12 +342,12 @@ const I18N = {
     pricing_title: "Pricing",
     pricing_intro: "The local CLI is free to run locally, forever. The hosted engine is priced below.",
     price_free_name: "Free hosted trial",
-    price_free_desc: "A shared pool of 500 memory scans per day for everyone combined — first come, first served. Renews daily.",
-    price_free_1: "When the daily pool is exhausted, the local open CLI still works free",
+    price_free_desc: "2 free hosted scans per day. After that, paid access via RapidAPI subscription or an API key at $2/scan.",
+    price_free_1: "The local open CLI stays free to run locally, unlimited",
     price_free_2: "Privacy: hosted scan data is deleted after 24 hours",
-    price_free_3: "The pool limit will be raised on our Render hosting as demand proves out",
+    price_free_3: "Paid: subscribe on RapidAPI or get an API key at $2/scan",
     price_free_live: "Live now on Render: POST your memory entries to the hosted trial endpoint. Processed in memory only — never stored.",
-    price_free_pool: "Check today's remaining pool",
+    price_free_pool: "Check free-trial status",
     price_indie_name: "Indie",
     per_month: "/mo",
     price_indie_desc: "Weekly scheduled audits of your memory store with diff alerts.",
@@ -447,12 +447,12 @@ const I18N = {
     pricing_title: "الأسعار",
     pricing_intro: "أداة CLI المحلية مجانية للتشغيل محلياً، للأبد. وأسعار المحرك المستضاف أدناه.",
     price_free_name: "تجربة مستضافة مجانية",
-    price_free_desc: "رصيد مشترك من 500 فحص ذاكرة يومياً لجميع المستخدمين معاً — الأسبقية لمن يأتي أولاً. يتجدد يومياً.",
-    price_free_1: "عند نفاد الرصيد اليومي، تظل أداة CLI المحلية المفتوحة تعمل مجاناً",
+    price_free_desc: "فحصان مستضافان مجانيان يومياً. بعدها الوصول المدفوع باشتراك RapidAPI أو مفتاح API بسعر 2$ للفحص.",
+    price_free_1: "أداة CLI المحلية المفتوحة تظل مجانية للتشغيل محلياً، بلا حد",
     price_free_2: "الخصوصية: تُحذف بيانات الفحص المستضاف بعد 24 ساعة",
-    price_free_3: "سيُرفع حد الرصيد على استضافتنا في Render مع إثبات الطلب",
+    price_free_3: "المدفوع: اشترك على RapidAPI أو احصل على مفتاح API بسعر 2$ للفحص",
     price_free_live: "حيّ الآن على Render: أرسل مدخلات ذاكرتك إلى نقطة التجربة المستضافة. تُعالج في الذاكرة فقط — ولا تُحفظ أبداً.",
-    price_free_pool: "تحقق من رصيد اليوم المتبقي",
+    price_free_pool: "تحقق من حالة التجربة المجانية",
     price_indie_name: "المستقل",
     per_month: "/شهر",
     price_indie_desc: "تدقيقات مجدولة أسبوعياً لمخزن ذاكرتك مع تنبيهات فروقات.",
