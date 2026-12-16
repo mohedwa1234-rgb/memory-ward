@@ -25,6 +25,18 @@
     "url": "https://github.com/mohedwa1234-rgb/memory-ward"
   },
   "title": "MemoryWard",
-  "version": "0.1.0",
-  "websiteUrl": "https://mohedwa1234-rgb.github.io/memory-ward/"
+  "version": "0.1.1",
+  "websiteUrl": "https://mohedwa1234-rgb.github.io/memory-ward/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://ai-code-security-gate.onrender.com/memory-ward/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/mohedwa1234-rgb/memory-ward/main/deepseek-harness/icon.svg",
+      "mimeType": "image/svg+xml"
+    }
+  ]
 }
