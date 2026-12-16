@@ -27,9 +27,7 @@ actions are based on.
 Python 3.10+, zero dependencies.
 
 ```bash
-git clone https://github.com/mohedwa1234-rgb/memory-ward.git
-cd memory-ward
-pip install .
+pip install memory-ward
 ```
 
 ## Usage
@@ -61,7 +59,7 @@ Thin open clients for the environments agents actually run in. All of
 them call the same local scanner — scans run offline, no memory
 content leaves your machine, and the hosted engine stays closed
 (open core). Install the scanner first
-(`pip install git+https://github.com/mohedwa1234-rgb/memory-ward.git`),
+(`pip install memory-ward`),
 then pick your environment:
 
 **MCP (any MCP host — Claude Code, Cursor, Gemini CLI, …)** — stdio
